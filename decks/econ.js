@@ -1,0 +1,46 @@
+// AP Microeconomics (Mr. Espitia, Mankiw 8e; taught Semester 1). AP exam: Tuesday, May 4, 2027.
+// Card: [id, unit, topic, question, correct answer, [three wrong answers], why]
+// Ids are permanent. Add new cards with new ids; never reuse or renumber one.
+RR.add({
+  k: "econ", name: "AP Microeconomics", short: "Micro", color: "#7a35e8",
+  exam: "2027-05-04", examNote: "Tue May 4, 2027, afternoon",
+  units: {1: "Fundamentals and trade", 2: "Supply, demand, elasticity", 3: "Externalities and public goods", 4: "Surplus and taxes", 5: "Costs and perfect competition", 6: "Imperfect competition", 7: "Factor markets and inequality"},
+  cards: [
+  ["e01",1,"Fundamentals","Opportunity cost is","the value of the next-best alternative given up",["the money price paid","the sum of all alternatives","sunk cost"],"Only the single best alternative counts."],
+  ["e02",1,"Trade","Comparative advantage means producing at","a lower opportunity cost",["a higher total output","a lower money price","the same cost as others"],"Absolute advantage is about more output; comparative is about lower opportunity cost."],
+  ["e31",1,"PPF","A point inside the production possibilities frontier shows","unemployed or inefficiently used resources",["full efficiency","an unattainable output","economic growth"],"Points on the curve are efficient; outside is unattainable."],
+  ["e32",1,"PPF","A PPF bowed outward shows","increasing opportunity costs",["constant opportunity costs","decreasing opportunity costs","unemployment"],"Resources aren't equally suited to both goods."],
+  ["e03",2,"Supply and demand","A change in a good's own price causes","a movement along the demand curve",["a shift of the demand curve","a shift of supply","no change"],"Only non-price factors shift the curve."],
+  ["e04",2,"Supply and demand","The price of a substitute rises. Demand for this good","increases (shifts right)",["decreases","doesn't change","becomes perfectly elastic"],"Coffee costs more, so people buy more tea."],
+  ["e05",2,"Price controls","A binding price ceiling (below equilibrium) causes","a shortage",["a surplus","no effect","higher prices"],"Quantity demanded exceeds quantity supplied."],
+  ["e06",2,"Price controls","A binding price floor (above equilibrium) causes","a surplus",["a shortage","no effect","lower prices"],"Minimum wage above equilibrium means unemployment."],
+  ["e07",2,"Elasticity","If demand is elastic, a price cut makes total revenue","rise",["fall","stay the same","fall to zero"],"Total revenue test: price and TR move in opposite directions when demand is elastic."],
+  ["e08",2,"Elasticity","If demand is inelastic, a price increase makes total revenue","rise",["fall","stay the same","double"],"Quantity falls by a smaller percentage than price rises."],
+  ["e09",2,"Elasticity","A negative income elasticity means the good is","inferior",["normal","a luxury","a complement"],"Income rises, people buy less of it."],
+  ["e10",2,"Elasticity","A negative cross-price elasticity means the goods are","complements",["substitutes","inferior","unrelated"],"Price of one up, demand for the other down."],
+  ["e33",2,"Supply and demand","Supply rises and demand falls at the same time. Equilibrium price","falls, and quantity is indeterminate",["rises","falls, and quantity rises","is indeterminate, and quantity falls"],"Both shifts push price down; they push quantity in opposite directions."],
+  ["e13",3,"Externalities","A negative production externality leads the market to","overproduce",["underproduce","produce the optimal amount","shut down"],"Marginal social cost is above marginal private cost."],
+  ["e14",3,"Externalities","The textbook fix for a negative externality is","a per-unit tax equal to the marginal external cost",["a per-unit subsidy","a price ceiling","a lump-sum tax"],"Called a Pigouvian tax."],
+  ["e15",3,"Public goods","A public good is","nonrival and nonexcludable",["rival and excludable","rival and nonexcludable","nonrival and excludable"],"National defense is the classic example. A common resource is rival but nonexcludable."],
+  ["e34",3,"Public goods","The free-rider problem means","people can benefit without paying, so markets underprovide the good",["goods are too expensive","firms collude","taxes are too high"],"That's why governments often provide public goods."],
+  ["e11",4,"Surplus","Consumer surplus is","willingness to pay minus the price paid",["price minus cost","total spending","quantity demanded minus quantity supplied"],"Area below demand and above price."],
+  ["e12",4,"Taxes","The burden of a tax falls more heavily on","the more inelastic side of the market",["the more elastic side","sellers always","buyers always"],"The side less able to change behavior pays more."],
+  ["e35",4,"Taxes","A per-unit tax creates deadweight loss because","fewer mutually beneficial trades happen",["the government keeps the revenue","prices fall","supply increases"],"DWL is the triangle between the old and new quantity."],
+  ["e16",5,"Firms","Every profit-maximizing firm produces where","MR = MC",["P = ATC","MR = 0","TR is highest"],"This holds in every market structure."],
+  ["e17",5,"Perfect competition","In the short run, a firm should shut down if","price is below minimum AVC",["price is below ATC","it earns a loss","MR = MC"],"Below ATC but above AVC: keep producing and cover part of fixed costs."],
+  ["e18",5,"Perfect competition","In long-run equilibrium, a perfectly competitive firm has","P = minimum ATC and zero economic profit",["positive economic profit","P above MC","excess capacity"],"Entry and exit remove economic profit."],
+  ["e19",5,"Costs","MC crosses ATC at","the minimum of ATC",["the maximum of ATC","the minimum of MC","zero output"],"When MC is below the average, it pulls the average down."],
+  ["e27",5,"Production","Diminishing marginal returns means that adding more of a variable input to a fixed input","eventually makes marginal product fall",["immediately lowers total output","lowers fixed cost","raises average fixed cost"],"It explains why MC eventually rises."],
+  ["e29",5,"Profit","Economic profit equals","total revenue minus explicit and implicit costs",["total revenue minus explicit costs","total revenue","price minus marginal cost"],"Accounting profit ignores implicit costs (opportunity costs)."],
+  ["e30",5,"Profit","Zero economic profit is also called","normal profit",["a loss","accounting profit","monopoly profit"],"The firm covers all its opportunity costs."],
+  ["e20",6,"Monopoly","Compared with perfect competition, a monopoly","charges a higher price, produces less, and creates deadweight loss",["produces more at a lower price","is allocatively efficient","has P = MC"],"P > MR = MC at the monopoly quantity."],
+  ["e36",6,"Monopoly","A single-price monopolist's marginal revenue is below price because","it must lower the price on all units to sell one more",["its costs are rising","demand is perfectly elastic","the government sets its price"],"The MR curve sits below demand."],
+  ["e24",6,"Price discrimination","A perfectly price-discriminating monopolist","produces the efficient quantity, with no deadweight loss and no consumer surplus",["produces less than a single-price monopolist","increases consumer surplus","charges everyone the same price"],"It captures all the surplus."],
+  ["e25",6,"Natural monopoly","A natural monopoly exists because of","economies of scale over the whole market",["a patent","a key resource","government licensing"],"One firm can supply the market at lower ATC than two could."],
+  ["e21",6,"Monopolistic competition","In the long run, a monopolistically competitive firm","earns zero profit and has excess capacity",["earns positive profit","produces at minimum ATC","charges P = MC"],"Demand is tangent to ATC to the left of its minimum."],
+  ["e22",6,"Game theory","A Nash equilibrium is where","no player can gain by changing strategy alone",["both players earn the most possible","one player wins","players cooperate"],"Prisoner's dilemma: both choose low price even though both high pays more."],
+  ["e37",6,"Oligopoly","Cartels tend to be unstable because","each member has an incentive to cheat",["they always lose money","demand is perfectly elastic","members cannot communicate"],"Cheating by producing more raises one member's profit."],
+  ["e23",7,"Factor markets","A firm hires workers until","marginal revenue product equals marginal resource cost",["wages are zero","total product is highest","MRP is highest"],"MRP = MP × MR (× price in perfect competition)."],
+  ["e26",7,"Inequality","A Gini coefficient of 0 means","perfect income equality",["perfect inequality","no income","average inequality"],"The farther the Lorenz curve bows from the equality line, the higher the Gini."]
+  ]
+});

@@ -1,0 +1,47 @@
+// AP Literature (Ms. Coker; 2025-26 syllabus used until the 2026-27 version arrives). AP exam: Wednesday, May 5, 2027.
+// Card: [id, unit, topic, question, correct answer, [three wrong answers], why]
+// Ids are permanent. Add new cards with new ids; never reuse or renumber one.
+RR.add({
+  k: "lit", name: "AP Literature", short: "Literature", color: "#c2185b",
+  exam: "2027-05-05", examNote: "Wed May 5, 2027, morning",
+  units: {1: "Fiction and The Namesake", 2: "Poetry and sonnets", 3: "King Lear", 4: "Rebecca", 5: "Terms and AP essays"},
+  cards: [
+  ["l12",1,"The Namesake","Gogol is named after","the Russian writer Nikolai Gogol",["his grandfather","a Bengali poet","a family friend"],"His father survived a train crash while reading Gogol's 'The Overcoat'."],
+  ["l13",1,"The Namesake","The name Gogol chooses for himself before college is","Nikhil",["Nick","Ashoke","Nikolai"],"The name change is central to the novel's questions about identity."],
+  ["l37",1,"The Namesake","Gogol's parents are","Ashoke and Ashima",["Ashoke and Moushumi","Nikhil and Sonia","Gerald and Lydia"],"Moushumi becomes Gogol's wife; Sonia is his sister."],
+  ["l38",1,"The Namesake","At the end of the novel, Gogol begins to read","the book of Nikolai Gogol's stories his father gave him",["his mother's letters","a book of Bengali poetry","his own journal"],"A return to the name and the father he once pushed away."],
+  ["l09",1,"Narration","Third-person narration that takes on a character's thoughts and voice is","free indirect discourse",["first-person narration","an unreliable narrator","stream of consciousness only in first person"],"Watch for shifts in diction that sound like the character."],
+  ["l10",1,"Character","A character who highlights another by contrast is a","foil",["protagonist","round character","narrator"],"Foils sharpen what makes the main character distinct."],
+  ["l01",2,"Sonnets","The 'turn' in a sonnet is called the","volta",["caesura","enjambment","refrain"],"In a Petrarchan sonnet it usually comes at line 9."],
+  ["l02",2,"Sonnets","A Petrarchan (Italian) sonnet is built as","an octave and a sestet",["three quatrains and a couplet","two tercets","fourteen couplets"],"Octave rhyme: ABBAABBA."],
+  ["l03",2,"Sonnets","A Shakespearean sonnet is built as","three quatrains and a couplet",["an octave and a sestet","two quatrains and a sestet","one long stanza with no rhyme"],"ABAB CDCD EFEF GG, often turning at the couplet."],
+  ["l04",2,"Meter","Iambic pentameter is","five unstressed-stressed pairs per line",["five stressed-unstressed pairs","four iambs per line","unrhymed lines of any length"],"da-DUM ×5: 'Shall I compare thee to a summer's day?'"],
+  ["l05",2,"Line","A sentence running past the end of a line with no pause is","enjambment",["caesura","end-stopping","anaphora"],"A caesura is a pause inside a line."],
+  ["l06",2,"Devices","Directly addressing someone absent or something not human is","apostrophe",["allusion","anaphora","antithesis"],"'O Death, where is thy sting?'"],
+  ["l07",2,"Devices","Using a part to stand for the whole ('all hands on deck') is","synecdoche",["metonymy","hyperbole","litotes"],"Metonymy uses something associated ('the crown' for the king)."],
+  ["l08",2,"Devices","Contrasting ideas set in parallel structure is","antithesis",["paradox","chiasmus","oxymoron"],"'Better to forget and smile than to remember and be sad.'"],
+  ["l39",2,"Meter","Unrhymed iambic pentameter is called","blank verse",["free verse","a ballad","terza rima"],"Shakespeare's plays are mostly blank verse; free verse has no regular meter."],
+  ["l15",3,"King Lear","Lear divides his kingdom based on","how much each daughter says she loves him",["each daughter's age","a battle","the advice of Gloucester"],"Cordelia refuses to flatter him and is disinherited."],
+  ["l16",3,"King Lear","Lear's three daughters are","Goneril, Regan and Cordelia",["Goneril, Regan and Ophelia","Cordelia, Portia and Regan","Goneril, Miranda and Cordelia"],"Goneril and Regan flatter him, then turn against him."],
+  ["l17",3,"King Lear","In the subplot, Gloucester's illegitimate son who schemes against his brother is","Edmund",["Edgar","Kent","Albany"],"The subplot mirrors Lear's story of a father misjudging his children."],
+  ["l18",3,"King Lear","Edgar disguises himself as","Poor Tom, a mad beggar",["a soldier","the Fool","a French lord"],"He later leads his blinded father."],
+  ["l19",3,"King Lear","Gloucester is punished by being","blinded",["exiled to France","imprisoned","executed immediately"],"A brutal turn on 'seeing' and 'blindness', the play's central images."],
+  ["l20",3,"King Lear","The character who speaks hard truths to Lear through jokes is","the Fool",["Kent","Oswald","Cornwall"],"A classic wise fool."],
+  ["l21",3,"King Lear","The storm on the heath mainly reflects","Lear's inner chaos and madness",["the weather of the season","Cordelia's return","a comic interlude"],"Nature mirrors human disorder (pathetic fallacy)."],
+  ["l22",3,"King Lear","Lear tells Cordelia that \"nothing will come of nothing.\" This line becomes","an ironic thread, as Lear himself is reduced to nothing",["a joke by the Fool","Edmund's motto","a line in the final song"],"The word 'nothing' echoes through the play."],
+  ["l23",3,"King Lear","At the end of the play,","Cordelia is killed and Lear dies grieving over her",["Lear regains his throne","Cordelia becomes queen","Edmund marries Cordelia"],"A tragedy that refuses a happy restoration."],
+  ["l36",3,"Tragedy","A tragic hero's flaw that leads to downfall is","hamartia",["catharsis","hubris only in comedy","peripeteia"],"Lear's pride and poor judgment start the chain of events."],
+  ["l25",4,"Rebecca","The narrator of Rebecca is","the unnamed second Mrs. de Winter",["Rebecca","Mrs. Danvers","Maxim de Winter"],"Her lack of a name stresses how much Rebecca overshadows her."],
+  ["l26",4,"Rebecca","The de Winter estate where most of the novel takes place is","Manderley",["Thornfield","Pemberley","Wuthering Heights"],"Thornfield is Jane Eyre's; Pemberley is Darcy's."],
+  ["l27",4,"Rebecca","Mrs. Danvers is","the housekeeper obsessively devoted to Rebecca",["Maxim's sister","the narrator's employer in Monte Carlo","Rebecca's mother"],"She works to undermine the new Mrs. de Winter."],
+  ["l28",4,"Rebecca","Maxim eventually reveals that he","killed Rebecca",["never loved the narrator","is not Rebecca's husband","plans to sell Manderley"],"The revelation flips the narrator's idea of their marriage."],
+  ["l29",4,"Rebecca","At the end of the novel, Manderley","burns",["is sold","is given to Mrs. Danvers","becomes a museum"],"The past that haunted them is destroyed."],
+  ["l30",4,"Genre","Rebecca is best described as","a Gothic novel",["a comedy of manners","an epic poem","a satire"],"A brooding house, secrets, suspense and a looming past."],
+  ["l11",5,"Essays","AP Lit essays are scored out of","6: thesis 1, evidence and commentary 4, sophistication 1",["9 holistic points","5: thesis 2, evidence 3","10: 2 per paragraph"],"Commentary, explaining how evidence proves the claim, is where most points are won."],
+  ["l14",5,"Essays","In a literary argument essay, a strong thesis","makes a defensible interpretation about the work's meaning",["summarizes the plot","restates the prompt","lists three devices"],"Tie the character's choices to what the whole work says."],
+  ["l32",5,"Exam","The three AP Lit essays are","poetry analysis, prose fiction analysis and literary argument",["rhetorical analysis, synthesis and argument","research, poetry and drama","two poems and a novel"],"Rhetorical analysis and synthesis belong to AP Language."],
+  ["l33",5,"Terms","Tone vs. mood:","tone is the author's attitude; mood is the feeling the reader gets",["they are the same","mood is the author's attitude","tone is the setting"],"Name the tone with precise adjectives."],
+  ["l34",5,"Terms","A recurring image, word or idea in a work is a","motif",["foil","caesura","conceit"],"Blindness and sight in King Lear is a motif."],
+  ["l35",5,"Terms","Situational irony is","when what happens is the opposite of what is expected",["when a character lies","sarcasm","when the audience knows more than a character"],"The last one is dramatic irony."]
+  ]
+});

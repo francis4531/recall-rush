@@ -1,0 +1,11 @@
+# Recall Rush is a static site: no build step.
+[build]
+  publish = "."
+
+# Always fetch fresh decks and code so new cards show up right after a deploy.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
