@@ -1,6 +1,15 @@
-# Recall Rush
+# Road to May
 
-A recall practice game for a 2026-27 high school course load: AP Calculus AB, AP Biology, Physics (H), AP Microeconomics, AP US Government, AP Cybersecurity and AP Literature. 383 cards, unit quizzes, timed practice tests, exam countdowns and a progress report.
+An RPG study game for a 2026-27 high school course load: AP Calculus AB, AP Biology, Physics (H), AP Microeconomics, AP US Government, AP Cybersecurity and AP Literature. 383 cards and 16 order puzzles.
+
+- **Map:** each subject is a region, each unit a zone held by a guardian, and each AP exam a boss with a live countdown to the real date.
+- **Battles:** answers are attacks. Fast recall crits, combos stack, misses cost a heart. Formats rotate: recall then pick, type it from memory, true or false, match the pairs, put it in order. New cards are shown first, then recalled a few steps later.
+- **Binder:** every card is collectible and ranks up Common, Uncommon, Rare, Epic, Legendary as it is recalled on schedule. A miss drops it back to Common.
+- **Territory:** when cards come due (spaced repetition), their zones come under attack and the map asks you to defend.
+- **Daily Sphinx:** one mixed puzzle per day for the streak.
+- **Ghost races:** 60 seconds of true or false against your own personal best. No leaderboards, only your past self.
+- **Trials:** timed practice tests from `quizzes.js`, results at the end.
+- **Rewards:** a parent sets real rewards for levels, streaks, Legendary cards or conquering a region.
 
 ## Deploy on Netlify
 
@@ -26,7 +35,8 @@ Progress is saved in the browser on each device (localStorage). It is not sent a
 | `index.html` | Page layout and styles |
 | `app.js` | Game logic, spaced repetition, reports, backup |
 | `decks/*.js` | One file of cards per subject |
-| `quizzes.js` | Practice tests and when each one opens |
+| `quizzes.js` | Trials (practice tests) and when each one opens |
+| `sequences.js` | "Put it in order" puzzles |
 
 ## Adding cards
 
@@ -51,12 +61,16 @@ Open `quizzes.js` and copy an entry. Give it a new `id`, a `title`, the date it 
 
 Subject keys: `calc`, `bio`, `phys`, `econ`, `gov`, `cyber`, `lit`.
 
+## Adding an order puzzle
+
+Open `sequences.js` and add `{id, s, u, title, steps: [...]}` with the steps in the correct order and a new id.
+
 ## How the learning works
 
-- Recall first: questions show for 3 seconds before the choices, so the answer comes from memory.
-- Spaced repetition: right answers push a card out 1, 2, 4, 8, then 16 days; a miss brings it back tomorrow.
-- Interleaving: today's mix shuffles subjects together; new cards come in unit order.
-- Speed: sprints and the speed bonus reward fast, correct recall.
+- Recall first: choices stay hidden for 2 seconds, and typed answers deal 1.5x damage, so the answer comes from memory.
+- Spaced repetition: right answers push a card out 1, 2, 4, 8, then 16 days; a miss brings it back today. Due cards are the raids.
+- Interleaving: raids, the Daily Sphinx and bosses mix topics; bosses draw from your weakest topics.
+- Progress from Recall Rush v1 carries over (same storage key and card ids).
 
 ## Sources and assumptions
 
