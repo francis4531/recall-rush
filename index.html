@@ -58,7 +58,8 @@ nav button[aria-current=page]{background:var(--gold);border-color:var(--gold);co
   <span class="pill">Lv <span id="lvl">1</span><span class="xpbar"><span id="xpbar"></span></span></span>
 </header>
 <nav id="nav">
-  <button data-v="map" aria-current="page">Map</button>
+  <button data-v="cash" aria-current="page">Cash Run</button>
+  <button data-v="map">Map</button>
   <button data-v="daily">Daily</button>
   <button data-v="binder">Binder</button>
   <button data-v="ghosts">Ghost races</button>
@@ -92,7 +93,7 @@ nav button[aria-current=page]{background:var(--gold);border-color:var(--gold);co
 .node.boss{margin-top:-5px}
 .node.boss .orb{width:64px;height:64px;background:var(--gold);border-radius:18px}
 </style>
-<main id="map">
+<main id="map" hidden>
   <section class="today">
     <div>
       <h2 id="t-title">Today's run</h2>
@@ -199,7 +200,7 @@ nav button[aria-current=page]{background:var(--gold);border-color:var(--gold);co
 .chip{border:2px solid #4b3670;background:var(--bg2);padding:7px 14px;font-weight:700;border-radius:999px;color:var(--light)}
 .chip[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 .card .chip{background:#fff;color:var(--ink);border-color:var(--line)}
-.card .chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+#subsets .chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
 .card .chip[aria-pressed=true]{background:#fff3c4}
 </style>
 <section id="binder" hidden style="display:grid;gap:16px">
@@ -218,6 +219,90 @@ nav button[aria-current=page]{background:var(--gold);border-color:var(--gold);co
 <section id="ghosts" hidden style="display:grid;gap:16px">
   <div><h2 style="font-size:clamp(28px,4.5vw,40px)">Ghost races</h2><p class="muted" style="margin:8px 0 0">60 seconds of true or false. Your ghost runs at your personal best pace. Beat it.</p></div>
   <div class="race" id="races"></div>
+</section>
+
+<style>
+#cash{display:grid;gap:16px}
+.setgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.setgrid{grid-template-columns:minmax(0,1fr)}}
+.lbl{font-weight:800;font-size:14px;color:#6b5c80;margin:16px 0 8px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.modes{grid-template-columns:minmax(0,1fr)}}
+.mode{text-align:left;background:#fff;border:3px solid var(--line);padding:12px;color:var(--ink)}
+.mode b{display:block;font-size:17px}.mode span{font-size:13px;color:#6b5c80}
+.mode[aria-pressed=true]{background:var(--gold)}
+.big{font-family:"Archivo Black",sans-serif;font-weight:400}
+#cs-run{border-radius:24px;padding:clamp(12px,2.5vw,22px);background:var(--theme,#3a2856);border:3px solid var(--line);display:grid;gap:14px}
+.cbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.cbar .av{width:64px;height:64px}
+.cash{font-family:"Archivo Black",sans-serif;font-size:clamp(34px,7vw,58px);line-height:1;color:#fff;text-shadow:0 3px 0 var(--line)}
+.cmeta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-weight:700;font-size:14px}
+.cmeta span{background:rgba(0,0,0,.28);border-radius:999px;padding:3px 10px}
+.gbar{height:12px;border-radius:7px;background:rgba(0,0,0,.3);overflow:hidden;margin-top:8px;border:2px solid var(--line)}.gbar span{display:block;height:100%;background:var(--gold);transition:width .3s}
+.res-ok{font-family:"Archivo Black",sans-serif;font-size:clamp(30px,6vw,44px);color:#0b6e3c}
+.res-bad{font-family:"Archivo Black",sans-serif;font-size:clamp(30px,6vw,44px);color:#b42323}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{border:3px solid var(--line);background:#fff;padding:6px 16px;font-weight:800;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--gold)}
+.up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:2px solid #eee3c4}
+.pips{display:flex;gap:4px;margin-top:6px}.pips i{width:16px;height:8px;border-radius:3px;background:#e6dcc0}.pips i.on{background:#2fbf71}
+.buy{min-width:120px;background:var(--gold);border:3px solid var(--line);font-weight:800;padding:6px 12px;color:var(--ink)}
+.buy small{display:block;font-weight:600;font-size:12px}
+.active-pw{display:flex;gap:6px;flex-wrap:wrap}.active-pw span{background:var(--gold);color:var(--ink);border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px}
+.locker{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.item{border:3px solid var(--line);border-radius:14px;background:#fff;padding:8px;display:grid;justify-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--ink)}
+.item svg{width:56px;height:56px}.item .sw{width:56px;height:56px;border-radius:12px;border:2px solid var(--line)}
+.item[aria-pressed=true]{background:#fff3c4;box-shadow:0 0 0 3px var(--gold)}
+</style>
+<section id="cash" hidden>
+  <div id="cs-setup" class="setgrid">
+    <div class="card">
+      <h2 style="font-size:clamp(30px,5vw,44px)">Cash Run</h2>
+      <p class="muted" style="margin:8px 0 0">Answer to earn cash. Spend it in the shop on upgrades that make every answer worth more. Wrong answers cost you, unless you bought insurance. Your only rival is your best run.</p>
+      <div class="lbl">Question set</div>
+      <div class="chips" id="cs-subs"></div>
+      <div class="chips" id="cs-units" style="margin-top:8px"></div>
+      <p class="muted" id="cs-setinfo" style="margin:8px 0 0;font-size:14px"></p>
+      <div class="lbl">Mode</div>
+      <div class="modes" id="cs-modes">
+        <button class="mode" data-m="clock" aria-pressed="true"><b>Beat the clock</b><span>7 minutes. Most cash wins.</span></button>
+        <button class="mode" data-m="goal" aria-pressed="false"><b>Race to $1M</b><span>Fastest time to a million.</span></button>
+        <button class="mode" data-m="blitz" aria-pressed="false"><b>Blitz</b><span>3 minutes. Quick hit before homework.</span></button>
+      </div>
+      <p id="cs-best" style="margin:14px 0 0;font-weight:700"></p>
+      <p style="margin:14px 0 0"><button class="go" id="cs-start" style="font-size:20px;padding:14px 30px">Start run</button></p>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3 style="font-size:22px">Locker</h3><b><span id="cs-coins">0</span> coins</b></div>
+      <p class="muted" style="margin:6px 0 10px;font-size:14px">Earn a coin per correct answer, plus a bonus for beating your best. Spend them on run looks.</p>
+      <div class="lbl" style="margin-top:4px">Avatars</div><div class="locker" id="cs-avs"></div>
+      <div class="lbl">Themes</div><div class="locker" id="cs-themes"></div>
+      <p class="muted" id="cs-lockmsg" style="margin:10px 0 0;font-size:14px" aria-live="polite"></p>
+    </div>
+  </div>
+  <div id="cs-run" hidden>
+    <div class="cbar">
+      <div class="av" id="cr-av"></div>
+      <div><div class="cash" id="cr-cash">$0</div><div class="cmeta"><span id="cr-streak">Streak 0</span><span id="cr-clock"></span><span id="cr-ghost"></span></div><div class="gbar"><span id="cr-bar"></span></div></div>
+      <div style="display:grid;gap:6px;justify-items:end"><button class="go" id="cr-shopbtn" style="min-height:40px;padding:6px 16px">Shop (S)</button><button class="ghost" id="cr-end" style="min-height:36px;padding:4px 12px;font-size:14px">End run</button></div>
+    </div>
+    <div class="active-pw" id="cr-pw"></div>
+    <div class="card" id="cr-q"><div class="fmt" id="cr-topic"></div><p class="q" id="cr-text"></p><div class="opts" id="cr-opts"></div></div>
+    <div class="card" id="cr-res" hidden><div id="cr-msg"></div><p id="cr-why" style="margin:8px 0 14px"></p><div class="btnrow"><button class="go" id="cr-next">Continue (Enter)</button><button class="ghost" id="cr-shop2">Shop (S)</button></div></div>
+    <div class="card" id="cr-shop" hidden>
+      <div class="tabs"><button data-tab="up" aria-pressed="true">Upgrades</button><button data-tab="pw" aria-pressed="false">Power-ups</button></div>
+      <div id="cr-shoplist"></div>
+      <p style="margin:14px 0 0"><button class="go" id="cr-back">Back to questions (Enter)</button></p>
+    </div>
+  </div>
+  <div id="cs-end" class="card" hidden>
+    <h2 id="ce-title" style="font-size:clamp(28px,5vw,42px)"></h2>
+    <p id="ce-line" style="margin:8px 0 0"></p>
+    <div class="kpis" id="ce-kpis"></div>
+    <div id="ce-chart"></div>
+    <div id="ce-miss"></div>
+    <p class="btnrow" style="margin:18px 0 0"><button class="go" id="ce-again">Run it back</button><button class="ghost" id="ce-setup">Change set</button></p>
+  </div>
 </section>
 
 <section id="daily" hidden style="display:grid;gap:16px">
@@ -247,7 +332,7 @@ nav button[aria-current=page]{background:var(--gold);border-color:var(--gold);co
     <p class="muted" style="margin:6px 0 12px">Set real rewards for milestones. They show up on the map and pop up when earned. Tie them to effort and mastery, not grades.</p>
     <div id="rw-list"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
-      <select id="rw-kind" aria-label="Milestone type"><option value="level">Reach level</option><option value="streak">Streak of days</option><option value="legend">Legendary cards</option><option value="region">Conquer region</option></select>
+      <select id="rw-kind" aria-label="Milestone type"><option value="level">Reach level</option><option value="streak">Streak of days</option><option value="legend">Legendary cards</option><option value="region">Conquer region</option><option value="cash">Cash Run: earn $ in one run</option></select>
       <input type="number" id="rw-n" min="1" value="10" aria-label="Number" style="width:90px">
       <select id="rw-region" aria-label="Region" hidden></select>
       <input type="text" id="rw-text" placeholder="Reward, e.g. pick Friday's dinner" aria-label="Reward" style="flex:1 1 220px">

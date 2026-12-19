@@ -2,6 +2,7 @@
 
 An RPG study game for a 2026-27 high school course load: AP Calculus AB, AP Biology, Physics (H), AP Microeconomics, AP US Government, AP Cybersecurity and AP Literature. 383 cards and 16 order puzzles.
 
+- **Cash Run (home screen, Gimkit-style):** answer to earn cash, spend it in a shop on four 10-level upgrades (money per question, streak bonus, multiplier, insurance) and power-ups (mini bonus, mega bonus, shield, discounter). Modes: Beat the clock (7 min), Race to $1M, Blitz (3 min). Missed questions come back within three turns. Your rival is your best run on the same set; a ghost line shows if you're ahead or behind. Correct answers earn coins for avatars and themes in the Locker.
 - **Map:** each subject is a region, each unit a zone held by a guardian, and each AP exam a boss with a live countdown to the real date.
 - **Battles:** answers are attacks. Fast recall crits, combos stack, misses cost a heart. Formats rotate: recall then pick, type it from memory, true or false, match the pairs, put it in order. New cards are shown first, then recalled a few steps later.
 - **Binder:** every card is collectible and ranks up Common, Uncommon, Rare, Epic, Legendary as it is recalled on schedule. A miss drops it back to Common.

@@ -447,24 +447,228 @@ function mini(c, back) {
 const dueCount = () => CARDS.filter(c => on(c) && isDue(c.id)).length;
 
 // ---------- rewards ----------
-const rwMet = w => w.kind === "level" ? lvlOf(st.xp) >= w.n : w.kind === "streak" ? st.streak >= w.n : w.kind === "legend" ? CARDS.filter(c => rankOf(c.id) === 5).length >= w.n : w.kind === "region" ? !!regionDone(w.region) : false;
-const rwLabel = w => w.kind === "level" ? `Reach level ${w.n}` : w.kind === "streak" ? `${w.n}-day streak` : w.kind === "legend" ? `${w.n} Legendary cards` : `Conquer ${SUB[w.region] ? SUB[w.region].name : "region"}`;
-const rwProg = w => w.kind === "level" ? `level ${lvlOf(st.xp)} now` : w.kind === "streak" ? `${st.streak} days now` : w.kind === "legend" ? `${CARDS.filter(c => rankOf(c.id) === 5).length} now` : "beat the boss and capture every zone";
+const rwMet = w => w.kind === "level" ? lvlOf(st.xp) >= w.n : w.kind === "streak" ? st.streak >= w.n : w.kind === "legend" ? CARDS.filter(c => rankOf(c.id) === 5).length >= w.n : w.kind === "region" ? !!regionDone(w.region) : w.kind === "cash" ? Object.values(cashSt().best).some(b => b.cash >= w.n) : false;
+const rwLabel = w => w.kind === "level" ? `Reach level ${w.n}` : w.kind === "streak" ? `${w.n}-day streak` : w.kind === "legend" ? `${w.n} Legendary cards` : w.kind === "cash" ? `Earn ${money(w.n)} in one Cash Run` : `Conquer ${SUB[w.region] ? SUB[w.region].name : "region"}`;
+const rwProg = w => w.kind === "level" ? `level ${lvlOf(st.xp)} now` : w.kind === "streak" ? `${st.streak} days now` : w.kind === "legend" ? `${CARDS.filter(c => rankOf(c.id) === 5).length} now` : w.kind === "cash" ? `best run ${money(Math.max(0, ...Object.values(cashSt().best).map(b => b.cash || 0)))}` : "beat the boss and capture every zone";
 function checkRewards() { let any = false; st.rw.forEach(w => { if (!w.got && rwMet(w)) { w.got = today(); any = true; toast(`Reward earned: ${w.text}`, 6000); } }); if (any) save(); }
 let toastT = 0;
 function toast(msg, ms = 3500) { const t = $("toast"); t.innerHTML = `<div class="card" style="padding:12px 18px;font-weight:800">${esc(msg)}</div>`; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms); }
 
+// ---------- Cash Run (Gimkit-style: earn, upgrade, repeat) ----------
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const UPS = {
+  mpq: {name: "Money per question", vals: [4, 20, 200, 400, 2000, 8000, 20000, 40000, 1000000, 4000000], cost: [0, 10, 100, 1000, 10000, 75000, 300000, 1000000, 10000000, 100000000], fmt: v => money(v)},
+  streak: {name: "Streak bonus", vals: [4, 12, 40, 200, 1000, 4800, 26000, 140000, 700000, 4000000], cost: [0, 20, 200, 2000, 20000, 200000, 2000000, 20000000, 200000000, 2000000000], fmt: v => money(v) + " per streak step"},
+  mult: {name: "Multiplier", vals: [1, 1.5, 2, 3, 5, 8, 12, 18, 30, 100], cost: [0, 50, 300, 2000, 12000, 85000, 700000, 6500000, 65000000, 1000000000], fmt: v => "×" + v},
+  ins: {name: "Insurance", vals: [0, 10, 25, 40, 50, 70, 80, 90, 95, 99], cost: [0, 10, 250, 1000, 25000, 100000, 1000000, 5000000, 25000000, 500000000], fmt: v => v + "% of losses covered"}
+};
+const PWS = {
+  mini: {name: "Mini bonus", desc: "Next correct answer pays 2×.", pct: .02, min: 15},
+  mega: {name: "Mega bonus", desc: "Next correct answer pays 5×.", pct: .05, min: 55},
+  shield: {name: "Shield", desc: "Your next miss costs nothing and keeps your streak.", pct: .04, min: 25},
+  disc: {name: "Discounter", desc: "Upgrades are 25% off for 30 seconds.", pct: .06, min: 60}
+};
+const THEMES = [["night", "Night", "#3a2856", 0], ["ocean", "Ocean", "#0b4f6c", 40], ["forest", "Forest", "#1f5130", 40], ["lava", "Lava", "#7a1f1f", 80], ["gold", "Vault", "#6b5200", 120], ["neon", "Neon", "#5b1f8f", 160]];
+const AVS = [["a0", "#2fbf71", 0], ["a1", "#ff7a45", 30], ["a2", "#7d93ff", 30], ["a3", "#ff5da2", 60], ["a4", "#ffd23f", 60], ["a5", "#22b8cf", 90], ["a6", "#b06bff", 120], ["a7", "#ff5d5d", 200]];
+const MODES = {clock: {secs: 420, label: "Beat the clock"}, goal: {goal: 1000000, label: "Race to $1M"}, blitz: {secs: 180, label: "Blitz"}};
+const cashSt = () => { st.cash = Object.assign({best: {}, coins: 0, owned: {}, theme: "night", avatar: "a0", runs: []}, st.cash || {}); return st.cash; };
+let cs = {s: null, units: [], mode: "clock"}, run = null, crTimer = null;
+const setKey = () => `${cs.mode}|${cs.s}|${cs.units.slice().sort().join(",")}`;
+function setCards() {
+  let pool = CARDS.filter(c => c.s === cs.s && cs.units.includes(c.u));
+  if (pool.length > 30) pool = pickFor(pool, 30);
+  return pool;
+}
+function renderCash() {
+  const C = cashSt();
+  $("cs-setup").hidden = !!run; $("cs-run").hidden = !run; $("cs-end").hidden = true;
+  if (run) return;
+  const subs = SUBS.filter(s => !st.off[s.k]);
+  if (!cs.s || !SUB[cs.s] || st.off[cs.s]) { cs.s = (subs[0] || SUBS[0]).k; cs.units = []; }
+  if (!cs.units.length) cs.units = unitsOf(cs.s).filter(u => zoneOn(cs.s, u) && CARDS.some(c => c.s === cs.s && c.u === u && stat(c.id))).slice(-2);
+  if (!cs.units.length) cs.units = unitsOf(cs.s).filter(u => zoneOn(cs.s, u)).slice(0, 2);
+  if (!cs.units.length) cs.units = [1];
+  $("cs-subs").innerHTML = subs.map(s => `<button class="chip" data-s="${s.k}" aria-pressed="${cs.s === s.k}">${esc(s.short)}</button>`).join("");
+  $("cs-units").innerHTML = unitsOf(cs.s).map(u => `<button class="chip" data-u="${u}" aria-pressed="${cs.units.includes(u)}" style="font-size:14px;padding:4px 10px;min-height:36px">${u}. ${esc(SUB[cs.s].units[u])}</button>`).join("");
+  const n = CARDS.filter(c => c.s === cs.s && cs.units.includes(c.u)).length;
+  $("cs-setinfo").textContent = `${n} questions in this set${n > 30 ? ", 30 per run (due and weak ones first)" : ""}. Questions repeat, and the ones you miss come back sooner.`;
+  $("cs-modes").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === cs.mode));
+  const best = C.best[setKey()];
+  $("cs-best").textContent = best ? (cs.mode === "goal" ? `Your best: ${fmtSecs(best.time)} to $1M (${fmtDate(best.d)}).` : `Your best: ${money(best.cash)} (${fmtDate(best.d)}).`) : "No run on this set yet. Your first one sets the record to beat.";
+  $("cs-coins").textContent = C.coins.toLocaleString();
+  $("cs-avs").innerHTML = AVS.map(([id, col, price]) => { const own = !price || C.owned[id]; return `<button class="item" data-av="${id}" aria-pressed="${C.avatar === id}">${art("av" + id, col, {label: "Avatar"})}<span>${C.avatar === id ? "Wearing" : own ? "Wear" : price + " coins"}</span></button>`; }).join("");
+  $("cs-themes").innerHTML = THEMES.map(([id, name, col, price]) => { const own = !price || C.owned[id]; return `<button class="item" data-th="${id}" aria-pressed="${C.theme === id}"><span class="sw" style="background:${col}"></span><span>${name}</span><span class="muted" style="font-weight:600">${C.theme === id ? "On" : own ? "Use" : price + " coins"}</span></button>`; }).join("");
+}
+const fmtSecs = s => Math.floor(s / 60) + ":" + pad(Math.round(s % 60));
+function lockerBuy(kind, id) {
+  const C = cashSt(), list = kind === "av" ? AVS : THEMES, it = list.find(x => x[0] === id); if (!it) return;
+  const price = it[kind === "av" ? 2 : 3];
+  if (price && !C.owned[id]) {
+    if (C.coins < price) { $("cs-lockmsg").textContent = `That costs ${price} coins. You have ${C.coins}.`; return; }
+    C.coins -= price; C.owned[id] = true; $("cs-lockmsg").textContent = "Unlocked.";
+  }
+  if (kind === "av") C.avatar = id; else C.theme = id;
+  save(); renderCash();
+}
+function startCash() {
+  const cards = setCards(); if (!cards.length) return;
+  const C = cashSt(), M = MODES[cs.mode], best = C.best[setKey()];
+  run = {key: setKey(), mode: cs.mode, M, cards, cash: 0, lv: {mpq: 0, streak: 0, mult: 0, ins: 0}, streak: 0, bestStreak: 0, n: 0, ok: 0, ms: 0, seen: {}, miss: [], queue: [], pw: {}, disc: 0,
+    start: Date.now(), paused: 0, snaps: [0], ghost: best || null, coins: 0, prevBest: best ? (cs.mode === "goal" ? best.time : best.cash) : 0, last: null};
+  const th = THEMES.find(t => t[0] === C.theme) || THEMES[0], av = AVS.find(a => a[0] === C.avatar) || AVS[0];
+  $("cs-run").style.setProperty("--theme", th[2]); $("cr-av").innerHTML = art("av" + av[0], av[1], {label: "Your avatar"});
+  $("nav").hidden = true; renderCash(); clearInterval(crTimer); crTimer = setInterval(crTick, 250);
+  crQuestion();
+}
+const elapsed = () => (Date.now() - run.start) / 1000;
+function crTick() {
+  if (!run) return;
+  const t = elapsed();
+  while (run.snaps.length <= Math.floor(t / 15)) run.snaps.push(run.cash);
+  if (run.M.secs && t >= run.M.secs) return endCash();
+  if (run.disc && Date.now() > run.disc) { run.disc = 0; if (!$("cr-shop").hidden) renderShop(); }
+  crHud();
+}
+function crHud() {
+  const t = elapsed(), M = run.M;
+  $("cr-cash").textContent = money(run.cash);
+  $("cr-streak").textContent = `Streak ${run.streak}`;
+  if (M.secs) { const left = Math.max(0, M.secs - t); $("cr-clock").textContent = fmtSecs(left) + " left"; $("cr-bar").style.width = (100 * Math.min(1, t / M.secs)) + "%"; }
+  else { $("cr-clock").textContent = fmtSecs(t); $("cr-bar").style.width = (100 * Math.min(1, Math.log10(run.cash + 1) / 6)) + "%"; }
+  const g = run.ghost;
+  if (g && g.snaps && M.secs) { const gi = Math.min(g.snaps.length - 1, Math.floor(t / 15)), gv = g.snaps[gi] || 0, diff = run.cash - gv; $("cr-ghost").textContent = diff >= 0 ? `${money(diff)} ahead of your best` : `${money(-diff)} behind your best`; }
+  else if (g && M.goal) $("cr-ghost").textContent = `Best: ${fmtSecs(g.time)}`;
+  else $("cr-ghost").textContent = "First run";
+  const pw = []; if (run.pw.mini) pw.push("2× next"); if (run.pw.mega) pw.push("5× next"); if (run.pw.shield) pw.push("Shield up"); if (run.disc) pw.push("25% off upgrades"); if (run.lv.ins) pw.push(`Insured ${UPS.ins.vals[run.lv.ins]}%`);
+  $("cr-pw").innerHTML = pw.map(x => `<span>${x}</span>`).join("");
+}
+function nextCard() {
+  const r = run;
+  for (let i = 0; i < r.queue.length; i++) if (r.queue[i].at <= r.n) return BYID[r.queue.splice(i, 1)[0].id];
+  const unseen = r.cards.filter(c => !r.seen[c.id]); if (unseen.length) return unseen[Math.floor(rnd() * unseen.length)];
+  const w = r.cards.filter(c => !r.last || c.id !== r.last).map(c => ({c, w: 1 / (1 + (r.seen[c.id].ok || 0))}));
+  let x = rnd() * w.reduce((a, b) => a + b.w, 0); for (const o of w) { x -= o.w; if (x <= 0) return o.c; } return w[0].c;
+}
+function crQuestion() {
+  const c = nextCard(); run.cur = c; run.last = c.id; run.shown = Date.now(); run.locked = false;
+  run.opts = shuffle([c.a].concat(c.d));
+  $("cr-q").hidden = false; $("cr-res").hidden = true; $("cr-shop").hidden = true;
+  $("cr-topic").textContent = `${SUB[c.s].short} · ${c.t}`; $("cr-text").textContent = c.q;
+  $("cr-opts").innerHTML = run.opts.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o)}</span></button>`).join("");
+  crHud();
+}
+const perCorrect = () => { const L = run.lv; return (UPS.mpq.vals[L.mpq] + UPS.streak.vals[L.streak] * Math.max(0, run.streak - 1)) * UPS.mult.vals[L.mult]; };
+function crAnswer(i) {
+  const r = run; if (!r || r.locked) return; r.locked = true;
+  const c = r.cur, ok = r.opts[i] === c.a, ms = Date.now() - r.shown, first = !r.seen[c.id];
+  r.seen[c.id] = r.seen[c.id] || {n: 0, ok: 0}; r.seen[c.id].n++; r.n++; r.ms += Math.min(ms, 60000);
+  grade(c.id, ok, ms, !first);
+  $("cr-opts").querySelectorAll("button").forEach(b => { b.disabled = true; if (r.opts[+b.dataset.i] === c.a) b.classList.add("right"); else if (+b.dataset.i === i) b.classList.add("wrong"); });
+  let msg;
+  if (ok) {
+    r.ok++; r.seen[c.id].ok++; r.streak++; r.bestStreak = Math.max(r.bestStreak, r.streak); r.coins++;
+    let gain = perCorrect(), tag = "";
+    if (r.pw.mega) { gain *= 5; r.pw.mega = false; tag = " (Mega 5×)"; } else if (r.pw.mini) { gain *= 2; r.pw.mini = false; tag = " (Mini 2×)"; }
+    r.cash += gain; gainXp(2);
+    msg = `<div class="res-ok">+${money(gain)}</div><b>Correct${tag}.</b> Streak ${r.streak}.`;
+  } else {
+    if (!r.miss.includes(c.id)) r.miss.push(c.id);
+    r.queue.push({id: c.id, at: r.n + 3});
+    if (r.pw.shield) { r.pw.shield = false; msg = `<div class="res-bad">Shielded</div><b>Wrong, but your shield took the hit.</b> The answer: ${esc(c.a)}.`; }
+    else {
+      const loss = Math.min(r.cash, Math.round(UPS.mpq.vals[r.lv.mpq] * UPS.mult.vals[r.lv.mult] * (1 - UPS.ins.vals[r.lv.ins] / 100)));
+      r.cash -= loss; r.streak = 0;
+      msg = `<div class="res-bad">−${money(loss)}</div><b>Not quite.</b> The answer: <b>${esc(c.a)}</b>.`;
+    }
+  }
+  save();
+  if (r.M.goal && r.cash >= r.M.goal) { crHud(); return endCash(); }
+  $("cr-msg").innerHTML = msg; $("cr-why").textContent = c.e; $("cr-res").hidden = false; crHud();
+  $("cr-next").focus({preventScroll: true});
+}
+let shopTab = "up";
+function upCost(k) { const L = run.lv[k], base = UPS[k].cost[L + 1]; return base === undefined ? null : Math.round(base * (run.disc ? .75 : 1)); }
+const pwCost = k => Math.max(PWS[k].min, Math.round(run.cash * PWS[k].pct));
+function openShop() { if (!run) return; $("cr-q").hidden = true; $("cr-res").hidden = true; $("cr-shop").hidden = false; renderShop(); $("cr-back").focus({preventScroll: true}); }
+function renderShop() {
+  document.querySelectorAll("#cr-shop .tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === shopTab));
+  if (shopTab === "up") {
+    $("cr-shoplist").innerHTML = Object.entries(UPS).map(([k, u]) => { const L = run.lv[k], cost = upCost(k); return `<div class="up"><div><b>${u.name}</b> · now ${u.fmt(u.vals[L])}${cost !== null ? `<br><span class="muted" style="font-size:14px">Next: ${u.fmt(u.vals[L + 1])}</span>` : ""}<div class="pips">${u.vals.map((_, i) => `<i class="${i <= L ? "on" : ""}"></i>`).join("")}</div></div>${cost === null ? `<b>Maxed</b>` : `<button class="buy" data-up="${k}" ${run.cash < cost ? "disabled" : ""}>Buy<small>${money(cost)}</small></button>`}</div>`; }).join("")
+      + `<p class="muted" style="margin:10px 0 0;font-size:14px">Each correct answer pays ${money(perCorrect())} right now (${money(UPS.mpq.vals[run.lv.mpq])} + streak bonus, × multiplier). A miss costs ${money(Math.round(UPS.mpq.vals[run.lv.mpq] * UPS.mult.vals[run.lv.mult] * (1 - UPS.ins.vals[run.lv.ins] / 100)))}.</p>`;
+  } else {
+    $("cr-shoplist").innerHTML = Object.entries(PWS).map(([k, p]) => { const cost = pwCost(k), active = k === "disc" ? run.disc : run.pw[k]; return `<div class="up"><div><b>${p.name}</b><br><span class="muted" style="font-size:14px">${p.desc}</span></div>${active ? "<b>Active</b>" : `<button class="buy" data-pw="${k}" ${run.cash < cost ? "disabled" : ""}>Buy<small>${money(cost)}</small></button>`}</div>`; }).join("");
+  }
+  crHud();
+}
+function buy(kind, k) {
+  if (kind === "up") { const cost = upCost(k); if (cost === null || run.cash < cost) return; run.cash -= cost; run.lv[k]++; }
+  else { const cost = pwCost(k); if (run.cash < cost) return; run.cash -= cost; if (k === "disc") run.disc = Date.now() + 30000; else run.pw[k] = true; }
+  renderShop();
+}
+function endCash(quit) {
+  clearInterval(crTimer); crTimer = null;
+  const r = run; if (!r) return; run = null; $("nav").hidden = false;
+  const C = cashSt(), secs = Math.round((Date.now() - r.start) / 1000), d = today();
+  const reached = r.M.goal ? r.cash >= r.M.goal : true, full = r.M.secs ? secs >= r.M.secs - 1 : reached;
+  let record = false;
+  if (!quit && full && r.n) {
+    const prev = C.best[r.key];
+    if (r.M.goal) { if (!prev || secs < prev.time) { C.best[r.key] = {time: secs, cash: r.cash, d}; record = true; } }
+    else if (!prev || r.cash > prev.cash) { while (r.snaps.length <= Math.floor(secs / 15)) r.snaps.push(r.cash); C.best[r.key] = {cash: r.cash, snaps: r.snaps, d}; record = true; }
+  }
+  const bonus = record && r.prevBest ? 25 : 0; C.coins += r.coins + bonus;
+  C.runs.unshift({d, key: r.key, cash: r.cash, secs, ok: r.ok, n: r.n}); C.runs = C.runs.slice(0, 50);
+  st.h.unshift({d, t: `Cash Run: ${MODES[r.mode].label}, ${SUB[r.cards[0].s].short} unit ${[...new Set(r.cards.map(c => c.u))].sort().join(", ")}`, ok: r.ok, n: r.n, ms: Math.round(r.ms / Math.max(1, r.n))}); st.h = st.h.slice(0, 300);
+  save(); checkRewards();
+  $("cs-setup").hidden = true; $("cs-run").hidden = true; $("cs-end").hidden = false; top_();
+  $("ce-title").textContent = record ? (r.prevBest ? "New record!" : "Record set") : quit || !full ? "Run ended early" : `${money(r.cash)}`;
+  $("ce-line").textContent = r.M.goal ? (reached ? `You hit $1M in ${fmtSecs(secs)}.${r.prevBest && !record ? ` Your best is ${fmtSecs(r.prevBest)}.` : ""}` : `You reached ${money(r.cash)} in ${fmtSecs(secs)}. Early exits don't count as records.`)
+    : full ? `${money(r.cash)} in ${fmtSecs(r.M.secs)}.${r.prevBest && !record ? ` Your best is ${money(r.prevBest)}, so ${money(r.prevBest - r.cash)} to go.` : ""}` : "Early exits don't count as records. Your answers still count toward your cards.";
+  $("ce-kpis").innerHTML = [["Correct", `${r.ok}/${r.n}`], ["Accuracy", r.n ? Math.round(100 * r.ok / r.n) + "%" : "-"], ["Best streak", r.bestStreak], ["Coins", "+" + (r.coins + bonus)]].map(([k, v]) => `<div class="kpi"><span class="muted">${k}</span><b>${v}</b></div>`).join("");
+  const g = r.ghost && r.ghost.snaps;
+  $("ce-chart").innerHTML = r.M.secs && r.snaps.length > 2 ? cashChart(r.snaps, g) : "";
+  $("ce-miss").innerHTML = r.miss.length ? `<h3 style="font-size:20px;margin:18px 0 8px">Missed this run</h3><div class="scroll"><table class="stack"><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody>${r.miss.map(id => `<tr><td>${esc(BYID[id].q)}</td><td><b>${esc(BYID[id].a)}</b></td></tr>`).join("")}</tbody></table></div>` : "";
+  $("ce-again").onclick = () => { $("cs-end").hidden = true; startCash(); };
+}
+function cashChart(a, g) {
+  const W = 600, H = 160, n = Math.max(a.length, g ? g.length : 0), max = Math.max(1, ...a, ...(g || [])), x = i => 40 + i * (W - 50) / Math.max(1, n - 1), y = v => H - 22 - (v / max) * (H - 36);
+  const line = (arr, col, dash) => `<polyline fill="none" stroke="${col}" stroke-width="3" ${dash ? 'stroke-dasharray="6 5"' : ""} points="${arr.map((v, i) => x(i).toFixed(1) + "," + y(v).toFixed(1)).join(" ")}"/>`;
+  return `<h3 style="font-size:20px;margin:6px 0 4px">Cash over time</h3><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Cash over time, this run versus your best"><line x1="40" x2="${W - 10}" y1="${H - 22}" y2="${H - 22}" stroke="#d9ceb0"/><text x="36" y="${y(max) + 4}" text-anchor="end" font-size="12" fill="#6b5c80">${money(max)}</text><text x="36" y="${H - 18}" text-anchor="end" font-size="12" fill="#6b5c80">$0</text>${g ? line(g, "#9b87c9", true) : ""}${line(a, "#0b8a4a")}<text x="${W - 10}" y="${H - 4}" text-anchor="end" font-size="12" fill="#6b5c80">minutes →</text></svg><p class="muted" style="margin:0;font-size:14px">Green: this run.${g ? " Dashed: your best." : ""}</p>`;
+}
+$("cs-subs").onclick = e => { const b = e.target.closest("button[data-s]"); if (!b) return; cs.s = b.dataset.s; cs.units = []; renderCash(); };
+$("cs-units").onclick = e => { const b = e.target.closest("button[data-u]"); if (!b) return; const u = +b.dataset.u; if (cs.units.includes(u)) { if (cs.units.length > 1) cs.units = cs.units.filter(x => x !== u); } else cs.units.push(u); renderCash(); };
+$("cs-modes").onclick = e => { const b = e.target.closest("button[data-m]"); if (b) { cs.mode = b.dataset.m; renderCash(); } };
+$("cs-start").onclick = startCash;
+$("cs-avs").onclick = e => { const b = e.target.closest("button[data-av]"); if (b) lockerBuy("av", b.dataset.av); };
+$("cs-themes").onclick = e => { const b = e.target.closest("button[data-th]"); if (b) lockerBuy("th", b.dataset.th); };
+$("cr-opts").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) crAnswer(+b.dataset.i); };
+$("cr-next").onclick = () => { if (run) crQuestion(); };
+$("cr-shop2").onclick = openShop; $("cr-shopbtn").onclick = openShop;
+$("cr-back").onclick = () => { if (!run) return; if (run.locked) crQuestion(); else { $("cr-shop").hidden = true; $("cr-q").hidden = false; } };
+$("cr-shoplist").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; if (b.dataset.up) buy("up", b.dataset.up); else if (b.dataset.pw) buy("pw", b.dataset.pw); };
+document.querySelector("#cr-shop .tabs").onclick = e => { const b = e.target.closest("button[data-tab]"); if (b) { shopTab = b.dataset.tab; renderShop(); } };
+$("cr-end").onclick = () => endCash(true);
+$("ce-setup").onclick = () => renderCash();
+addEventListener("keydown", e => {
+  if (view !== "cash" || !run) return;
+  if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (!$("cr-q").hidden && /^[1-4]$/.test(e.key) && !run.locked) crAnswer(+e.key - 1);
+  else if (e.key === "Enter") { e.preventDefault(); if (!$("cr-res").hidden) crQuestion(); else if (!$("cr-shop").hidden) $("cr-back").click(); }
+  else if (e.key.toLowerCase() === "s" && (!$("cr-res").hidden || !$("cr-q").hidden)) openShop();
+});
+
 // ---------- views ----------
-const VIEWS = ["map", "zone", "battle", "result", "binder", "ghosts", "daily", "trials", "records", "settings"];
-let view = "map", zoneSel = null;
+const VIEWS = ["cash", "map", "zone", "battle", "result", "binder", "ghosts", "daily", "trials", "records", "settings"];
+let view = "cash", zoneSel = null;
 function show(v) {
   if (battle && v !== "battle") { clearCard(); clearInterval(ticker); battle = null; }
+  if (run && v !== "cash") endCash(true);
   view = v; VIEWS.forEach(x => { $(x).hidden = x !== v; });
   const navv = v === "zone" ? "map" : v;
   $("nav").querySelectorAll("button").forEach(b => { if (b.dataset.v === navv) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  $("nav").hidden = v === "battle";
+  $("nav").hidden = v === "battle" || (v === "cash" && !!run);
   top_();
-  ({map: renderMap, binder: renderBinder, ghosts: renderGhosts, daily: renderDaily, trials: renderTrials, records: renderRecords, settings: renderSettings, zone: renderZone})[v]?.();
+  ({cash: renderCash, map: renderMap, binder: renderBinder, ghosts: renderGhosts, daily: renderDaily, trials: renderTrials, records: renderRecords, settings: renderSettings, zone: renderZone})[v]?.();
   scrollTo(0, 0);
 }
 function top_() {
@@ -608,6 +812,6 @@ addEventListener("keydown", e => {
 });
 
 const hot = self.claude && self.claude.hot;
-function boot() { show("map"); connect(); }
+function boot() { show("cash"); connect(); }
 if (hot && hot.ready) hot.ready(boot); else boot();
 }
