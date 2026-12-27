@@ -706,7 +706,28 @@ function renderMap() {
     const boss = `<span class="link" aria-hidden="true"></span><button class="node boss" data-boss="${s.k}" aria-label="${esc(s.short)} exam boss"><span class="orb">${bx.won ? "★" : "!"}</span><small>Exam boss${bx.best ? ` · best ${bx.best}%` : ""}</small></button>`;
     return `<section class="region" style="background:${s.color}${off ? ";opacity:.45" : ""}"><header><h3>${esc(s.name)}</h3><span>${off ? "Off in Settings" : regionDone(s.k) ? "Conquered" : dl === null ? "" : dl < 0 ? "Exam done" : `Boss in ${dl} days · ${esc(s.examNote)}`}</span></header><div class="path">${nodes}${s.exam ? boss : ""}</div></section>`;
   }).join("");
+  syncWorld();
 }
+// Data for the 3D map (map3d.js).
+let listMode = false;
+try { listMode = localStorage.getItem("rr-list-map") === "1"; } catch (e) {}
+function mapData() {
+  return regionsSorted().map(s => ({k: s.k, name: s.name, short: s.short, color: s.color, off: !!st.off[s.k], exam: s.exam, daysLeft: s.exam ? daysUntil(s.exam) : null, boss: st.boss[s.k] || {},
+    zones: unitsOf(s.k).map(u => { const cs = zoneCards(s.k, u); return {u, name: s.units[u], cap: capture(cs), seen: cs.some(c => stat(c.id)), att: cs.filter(c => on(c) && isDue(c.id)).length, on: zoneOn(s.k, u)}; })}));
+}
+function syncWorld() {
+  const has = !!(window.RR3D && window.RR3D.ok);
+  $("world").hidden = !has || listMode; $("regions").hidden = has && !listMode;
+  $("w-list").textContent = listMode ? "Show 3D" : "Show as list";
+  if (has && !listMode) window.RR3D.update(mapData());
+  if (has && listMode && !$("w-show3d")) { const b = document.createElement("button"); b.id = "w-show3d"; b.textContent = "Show 3D map"; b.className = "ghost"; b.style.justifySelf = "start"; b.onclick = () => $("w-list").click(); $("regions").prepend(b); }
+}
+window.RRmap = {
+  openZone: (k, u) => { zoneSel = {k, u}; show("zone"); },
+  openBoss: k => { zoneSel = {k, boss: true}; show("zone"); },
+  ready: () => { if (view === "map") syncWorld(); }
+};
+$("w-list").onclick = () => { listMode = !listMode; try { localStorage.setItem("rr-list-map", listMode ? "1" : "0"); } catch (e) {} syncWorld(); };
 function renderZone() {
   const z = zoneSel; if (!z) return show("map");
   const s = SUB[z.k];

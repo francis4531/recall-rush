@@ -3,7 +3,7 @@
 An RPG study game for a 2026-27 high school course load: AP Calculus AB, AP Biology, Physics (H), AP Microeconomics, AP US Government, AP Cybersecurity and AP Literature. 383 cards and 16 order puzzles.
 
 - **Cash Run (home screen, Gimkit-style):** answer to earn cash, spend it in a shop on four 10-level upgrades (money per question, streak bonus, multiplier, insurance) and power-ups (mini bonus, mega bonus, shield, discounter). Modes: Beat the clock (7 min), Race to $1M, Blitz (3 min). Missed questions come back within three turns. Your rival is your best run on the same set; a ghost line shows if you're ahead or behind. Correct answers earn coins for avatars and themes in the Locker.
-- **Map:** each subject is a region, each unit a zone held by a guardian, and each AP exam a boss with a live countdown to the real date.
+- **Map:** a 3D world (three.js) with one floating island per subject. Pillars grow as units are captured, guardian blobs sit on unfinished zones, red rings mark zones under attack, and each AP exam is a tower with its countdown. Drag to turn, scroll to zoom, click to fight. "Show as list" gives the flat version, which also loads automatically if 3D isn't available. Each subject is a region, each unit a zone held by a guardian, and each AP exam a boss with a live countdown to the real date.
 - **Battles:** answers are attacks. Fast recall crits, combos stack, misses cost a heart. Formats rotate: recall then pick, type it from memory, true or false, match the pairs, put it in order. New cards are shown first, then recalled a few steps later.
 - **Binder:** every card is collectible and ranks up Common, Uncommon, Rare, Epic, Legendary as it is recalled on schedule. A miss drops it back to Common.
 - **Territory:** when cards come due (spaced repetition), their zones come under attack and the map asks you to defend.
@@ -37,6 +37,7 @@ Progress is saved in the browser on each device (localStorage). It is not sent a
 | `app.js` | Game logic, spaced repetition, reports, backup |
 | `decks/*.js` | One file of cards per subject |
 | `quizzes.js` | Trials (practice tests) and when each one opens |
+| `map3d.js` | The 3D world map |
 | `sequences.js` | "Put it in order" puzzles |
 
 ## Adding cards
